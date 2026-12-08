@@ -10,8 +10,6 @@ use App\Models\DocumentType;
 use App\Models\User;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Field;
-use Filament\Notifications\Livewire\Notifications;
-use Filament\Notifications\Notification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
@@ -22,7 +20,7 @@ class DocumentRequestFormScreenTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const REQUIRED_MARK = '<sup class="fi-fo-field-label-required-mark">*</sup>';
+    private const REQUIRED_MARK = '<sup[^>]*class="fi-fo-field-label-required-mark"[^>]*>\*<\/sup>';
 
     protected function setUp(): void
     {
@@ -61,16 +59,13 @@ class DocumentRequestFormScreenTest extends TestCase
     /** True bila label field ditandai wajib (tanda bintang) di HTML halaman. */
     private function labelHasRequiredMark(string $html, string $label): bool
     {
-        return (bool) preg_match('/'.preg_quote($label, '/').'\s*'.preg_quote(self::REQUIRED_MARK, '/').'/', $html);
+        return (bool) preg_match('/'.preg_quote($label, '/').'\s*'.self::REQUIRED_MARK.'/', $html);
     }
 
     /** @return list<string> Judul notifikasi yang sedang menunggu ditampilkan di panel. */
     private function notificationTitles(): array
     {
-        $notifications = new Notifications;
-        $notifications->mount();
-
-        return $notifications->notifications->map(fn (Notification $notification): string => (string) $notification->getTitle())->values()->all();
+        return array_map(fn (array $notification): string => (string) ($notification['title'] ?? ''), $this->pullFilamentNotifications());
     }
 
     public function test_create_form_marks_the_submission_requirements_and_follows_the_selected_document_type(): void

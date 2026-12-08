@@ -5,6 +5,7 @@ namespace App\Filament\Widgets;
 use App\Filament\Resources\DocumentRequests\DocumentRequestResource;
 use App\Models\DocumentRequest;
 use App\Models\ReminderTemplate;
+use Filament\Support\Components\Attributes\Unexposed;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 use Illuminate\Database\Eloquent\Builder;
@@ -34,12 +35,15 @@ class WaitingRequestsOverview extends StatsOverviewWidget
     }
 
     /**
-     * Pengganti pemeriksaan bawaan Filament pada setiap poll: canView() ikut bergantung pada ada-tidaknya pengajuan menunggu,
+     * Pengganti pemeriksaan bawaan Filament di setiap request (boot), termasuk poll: canView() ikut bergantung pada ada-tidaknya pengajuan menunggu,
      * jadi setelah pengajuan terakhir diproses poll berikutnya akan gagal 403. Saat poll cukup diperiksa izinnya saja.
      */
-    public function hydrateCanAuthorizeAccess(): void
+    #[Unexposed]
+    public function bootCanAuthorizeAccess(): void
     {
         abort_unless(Gate::allows('viewAny', DocumentRequest::class), 403);
+
+        $this->hasAuthorizedAccess = true;
     }
 
     /** @return Builder<DocumentRequest> Pengajuan yang boleh dilihat user saat ini. */

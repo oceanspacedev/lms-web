@@ -147,7 +147,8 @@ class DocumentRequestForm
     public static function configure(Schema $schema): Schema
     {
         return $schema->columns(['default' => 1, 'lg' => 3])->components([
-            Section::make('Ringkasan')->compact()->columns(2)->columnSpan(['default' => 1, 'lg' => 2])->visible(fn (?DocumentRequest $record): bool => self::isReadOnly($record))->schema([
+            // Empat bagian baca-saja di bawah hanya berisi entri bila ada record: Filament tetap menelusuri isi bagian yang tersembunyi saat menyimpan.
+            Section::make('Ringkasan')->compact()->columns(2)->columnSpan(['default' => 1, 'lg' => 2])->visible(fn (?DocumentRequest $record): bool => self::isReadOnly($record))->schema(fn (?DocumentRequest $record): array => $record === null ? [] : [
                 TextEntry::make('status_label')->label('Status')->state(fn (DocumentRequest $record): array => $record->statusBadges())->badge()
                     ->color(fn (string $state, DocumentRequest $record): string => $record->statusBadgeColor($state)),
                 TextEntry::make('submitted_date')->label('Diajukan')->state(fn (DocumentRequest $record): ?string => collect($record->history)->firstWhere('status', 'submitted')['at'] ?? null)
@@ -175,7 +176,7 @@ class DocumentRequestForm
                         default => 'Menunggu dokumen asli diserahkan ke tim legal paling lambat '.self::formatDate($record->handoverDueDate()).' ('.mb_strtolower($record->handoverRemainingLabel()).').',
                     }),
             ]),
-            Section::make('Pengaju')->key('applicant_summary')->compact()->visible(fn (?DocumentRequest $record): bool => self::isReadOnly($record))->schema([
+            Section::make('Pengaju')->key('applicant_summary')->compact()->visible(fn (?DocumentRequest $record): bool => self::isReadOnly($record))->schema(fn (?DocumentRequest $record): array => $record === null ? [] : [
                 TextEntry::make('applicant_name')->label('Nama')->state(fn (DocumentRequest $record): string => $record->applicantDisplayName())->wrap(),
                 TextEntry::make('requester_phone')->label('WhatsApp')->visible(fn (DocumentRequest $record): bool => filled($record->requester_phone)),
                 TextEntry::make('requester_division')->label('Divisi')->visible(fn (DocumentRequest $record): bool => filled($record->requester_division))->wrap(),
@@ -227,7 +228,7 @@ class DocumentRequestForm
                 }),
             ])->disabled(fn (?DocumentRequest $record): bool => $record && ! $record->editableBy(auth()->user())),
             Section::make('Tanda tangan & dokumen fisik')->key('signing_handover')->compact()->columnSpanFull()->columns(['default' => 1, 'sm' => 2])
-                ->visible(fn (?DocumentRequest $record): bool => $record !== null && in_array($record->status, ['signing', 'handover', 'scanning', 'archived', 'cancelled'], true))->schema([
+                ->visible(fn (?DocumentRequest $record): bool => $record !== null && in_array($record->status, ['signing', 'handover', 'scanning', 'archived', 'cancelled'], true))->schema(fn (?DocumentRequest $record): array => $record === null ? [] : [
                     TextEntry::make('late_reason_notice')->hiddenLabel()->columnSpanFull()->color('danger')->icon('heroicon-o-exclamation-triangle')->weight('semibold')->wrap()
                         ->state('Batas penyerahan dokumen fisik sudah lewat. Anda wajib menulis alasan keterlambatan lewat tombol "Tulis Alasan Keterlambatan".')
                         ->visible(fn (DocumentRequest $record): bool => $record->isHandoverLate() && $record->requester_id !== null && $record->requester_id === auth()->id()),
@@ -252,7 +253,7 @@ class DocumentRequestForm
                         ->state(fn (DocumentRequest $record): array => $record->lateReasons->map(fn ($lateReason): string => $lateReason->created_at->timezone(config('lms.reminder_timezone'))->translatedFormat('d M Y H:i').' — '.$lateReason->reason)->all())
                         ->visible(fn (DocumentRequest $record): bool => $record->lateReasons->isNotEmpty()),
                 ]),
-            Section::make('Rincian pengajuan')->key('request_details')->compact()->columnSpanFull()->columns(['default' => 1, 'sm' => 2, 'lg' => 3])->visible(fn (?DocumentRequest $record): bool => self::isReadOnly($record))->schema([
+            Section::make('Rincian pengajuan')->key('request_details')->compact()->columnSpanFull()->columns(['default' => 1, 'sm' => 2, 'lg' => 3])->visible(fn (?DocumentRequest $record): bool => self::isReadOnly($record))->schema(fn (?DocumentRequest $record): array => $record === null ? [] : [
                 TextEntry::make('public_form_note')->hiddenLabel()->columnSpanFull()->color('gray')
                     ->state('Diajukan lewat form publik: tujuan pengajuan, tanggal mulai/berakhir, dan biaya tidak ditanyakan kepada pengaju.')
                     ->visible(fn (DocumentRequest $record): bool => self::isPublic($record)),
