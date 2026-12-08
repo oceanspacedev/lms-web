@@ -14,6 +14,7 @@ use App\Models\DocumentRequest;
 use App\Models\DocumentType;
 use App\Models\User;
 use Filament\Resources\Resource as FilamentResource;
+use Filament\Support\Components\Attributes\Unexposed;
 use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
@@ -44,12 +45,15 @@ class TrashOverview extends StatsOverviewWidget
     }
 
     /**
-     * Pengganti pemeriksaan bawaan Filament pada setiap poll: canView() ikut bergantung pada isi tempat sampah, jadi setelah
+     * Pengganti pemeriksaan bawaan Filament di setiap request (boot), termasuk poll: canView() ikut bergantung pada isi tempat sampah, jadi setelah
      * data terakhir dipulihkan poll berikutnya akan gagal 403. Saat poll cukup diperiksa bahwa user masih super admin.
      */
-    public function hydrateCanAuthorizeAccess(): void
+    #[Unexposed]
+    public function bootCanAuthorizeAccess(): void
     {
         abort_unless(static::isSuperAdmin(), 403);
+
+        $this->hasAuthorizedAccess = true;
     }
 
     /** Izin sudah diperiksa saat mount dan setiap poll; daftar kartu boleh kosong bila tempat sampah sudah dikosongkan sejak halaman dibuka. */

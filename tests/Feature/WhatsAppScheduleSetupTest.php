@@ -45,7 +45,7 @@ class WhatsAppScheduleSetupTest extends TestCase
     /** @return list<array{title: string, body: ?string, status: ?string}> */
     private function sentNotifications(): array
     {
-        return collect([...session()->pull('filament.claimed_notifications', []), ...session()->pull('filament.notifications', [])])
+        return collect($this->pullFilamentNotifications())
             ->map(fn (array $notification): array => ['title' => $notification['title'], 'body' => $notification['body'] ?? null, 'status' => $notification['status'] ?? null])->all();
     }
 

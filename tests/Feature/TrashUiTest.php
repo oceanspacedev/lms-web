@@ -221,7 +221,7 @@ class TrashUiTest extends TestCase
 
     private function assertNotifiedWithBody(string $title, string $body): void
     {
-        $notification = collect([...session('filament.claimed_notifications', []), ...session('filament.notifications', [])])->firstWhere('title', $title);
+        $notification = collect($this->sentFilamentNotifications())->firstWhere('title', $title);
         $this->assertNotNull($notification, "Notifikasi \"{$title}\" tidak dikirim.");
         $this->assertSame($body, $notification['body']);
     }
@@ -229,7 +229,7 @@ class TrashUiTest extends TestCase
     /** Aksi massal hanya mengirim notifikasi hasilnya sendiri, tanpa notifikasi bawaan Filament ("Data berhasil dihapus"). */
     private function assertOnlyNotified(string $title): void
     {
-        $titles = collect([...session('filament.claimed_notifications', []), ...session('filament.notifications', [])])->pluck('title')->all();
+        $titles = collect($this->sentFilamentNotifications())->pluck('title')->all();
         $this->assertSame([$title], $titles);
     }
 
@@ -694,7 +694,7 @@ class TrashUiTest extends TestCase
             ->callMountedTableAction()->assertHasNoTableActionErrors();
 
         $this->assertNotifiedWithBody('User dipulihkan dalam keadaan nonaktif', 'Klik tombol Aktifkan kembali di halaman user.');
-        $notification = collect([...session('filament.claimed_notifications', []), ...session('filament.notifications', [])])->firstWhere('title', 'User dipulihkan dalam keadaan nonaktif');
+        $notification = collect($this->sentFilamentNotifications())->firstWhere('title', 'User dipulihkan dalam keadaan nonaktif');
         $this->assertSame([['Buka user', UserResource::getUrl('edit', ['record' => $user])]], array_map(fn (array $action): array => [$action['label'], $action['url']], $notification['actions']));
     }
 
@@ -746,7 +746,7 @@ class TrashUiTest extends TestCase
 
     private function assertNotificationStatus(string $title, string $status): void
     {
-        $notification = collect([...session('filament.claimed_notifications', []), ...session('filament.notifications', [])])->firstWhere('title', $title);
+        $notification = collect($this->sentFilamentNotifications())->firstWhere('title', $title);
         $this->assertNotNull($notification, "Notifikasi \"{$title}\" tidak dikirim.");
         $this->assertSame($status, $notification['status']);
     }
