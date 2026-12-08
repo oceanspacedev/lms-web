@@ -19,6 +19,7 @@ class EditUser extends EditRecord
     {
         return [
             $this->backToListAction(),
+            UserResource::impersonateAction()->record($this->getRecord()),
             TrashActions::restore('user'),
             TrashActions::forceDelete('user'),
             UserResource::deactivateAction(),

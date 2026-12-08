@@ -14,6 +14,7 @@ use App\Services\Trash\TrashHandler;
 use App\Services\Trash\TrashManager;
 use App\Services\Trash\UserTrashHandler;
 use App\Services\WaghubService;
+use App\Support\AuditedImpersonateManager;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -26,10 +27,15 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Console\ServeCommand;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
+use STS\FilamentImpersonate\Events\EnterImpersonation;
+use STS\FilamentImpersonate\Events\LeaveImpersonation;
+use STS\FilamentImpersonate\ImpersonateManager;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -41,6 +47,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->tag([CompanyTrashHandler::class, DocumentTypeTrashHandler::class, DocumentTrashHandler::class, DocumentRequestTrashHandler::class, UserTrashHandler::class], TrashHandler::class);
         $this->app->when(TrashManager::class)->needs('$handlers')->giveTagged(TrashHandler::class);
         $this->app->singleton(TrashManager::class);
+        $this->app->scoped(ImpersonateManager::class, AuditedImpersonateManager::class);
     }
 
     /**
@@ -89,12 +96,33 @@ class AppServiceProvider extends ServiceProvider
             ->implode(' ')));
     }
 
+    /** Awal dan akhir sesi "Masuk sebagai" dicatat ke log aplikasi supaya bisa diaudit. */
+    private function logImpersonation(): void
+    {
+        Event::listen(EnterImpersonation::class, function (EnterImpersonation $event): void {
+            Log::info('Impersonation started.', [
+                'impersonator_id' => $event->impersonator->getAuthIdentifier(),
+                'impersonated_id' => $event->impersonated->getAuthIdentifier(),
+                'ip' => request()->ip(),
+            ]);
+        });
+
+        Event::listen(LeaveImpersonation::class, function (LeaveImpersonation $event): void {
+            Log::info('Impersonation ended.', [
+                'impersonator_id' => $event->impersonator->getAuthIdentifier(),
+                'impersonated_id' => $event->impersonated?->getAuthIdentifier(),
+                'ip' => request()->ip(),
+            ]);
+        });
+    }
+
     /**
      * Bootstrap any application services.
      */
     public function boot(): void
     {
         $this->hideGuardNameOnRoleScreens();
+        $this->logImpersonation();
         $this->useLabelBasedSelectPlaceholders();
         $this->useIndonesianDateDefaults();
         Livewire::component('phone-login', PhoneLogin::class);

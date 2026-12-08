@@ -152,6 +152,7 @@ return [
             'forceDelete', 'forceDeleteAny', 'restoreAny', 'replicate', 'reorder',
         ],
         'single_parameter_methods' => [
+            'impersonate',
             'viewAny',
             'create',
             'deleteAny',
@@ -193,7 +194,7 @@ return [
         'manage' => [
             DocumentRequestResource::class => ['viewAny', 'view', 'create', 'update', 'delete', 'deleteAny', 'restore', 'restoreAny', 'forceDelete', 'forceDeleteAny'],
             ReminderTemplateResource::class => ['viewAny', 'view', 'create', 'update'],
-            UserResource::class => ['viewAny', 'view', 'create', 'update', 'delete', 'deleteAny', 'restore', 'restoreAny', 'forceDelete', 'forceDeleteAny'],
+            UserResource::class => ['viewAny', 'view', 'create', 'update', 'delete', 'deleteAny', 'restore', 'restoreAny', 'forceDelete', 'forceDeleteAny', 'impersonate'],
             ReminderLogResource::class => ['viewAny', 'view'],
             RoleResource::class => [
                 'viewAny',

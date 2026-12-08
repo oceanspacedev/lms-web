@@ -17,7 +17,8 @@
         "laravel/horizon": "^5.50",
         "laravel/tinker": "^3.0",
         "league/flysystem-aws-s3-v3": "^3.35",
-        "opcodesio/log-viewer": "^3.24"
+        "opcodesio/log-viewer": "^3.24",
+        "stechstudio/filament-impersonate": "^5.6"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",

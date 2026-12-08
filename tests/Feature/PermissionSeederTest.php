@@ -52,11 +52,12 @@ class PermissionSeederTest extends TestCase
             }
         }
         $this->assertSame(
-            ['viewAny', 'view', 'create', 'update', 'delete', 'deleteAny', 'restore', 'restoreAny', 'forceDelete', 'forceDeleteAny'],
+            ['viewAny', 'view', 'create', 'update', 'delete', 'deleteAny', 'restore', 'restoreAny', 'forceDelete', 'forceDeleteAny', 'impersonate'],
             config('filament-shield.resources.manage')[UserResource::class],
         );
+        // Pengajuan memakai aksi yang sama, tanpa "Masuk sebagai" yang hanya ada pada user.
         $this->assertSame(
-            config('filament-shield.resources.manage')[UserResource::class],
+            array_values(array_diff(config('filament-shield.resources.manage')[UserResource::class], ['impersonate'])),
             config('filament-shield.resources.manage')[DocumentRequestResource::class],
         );
     }
