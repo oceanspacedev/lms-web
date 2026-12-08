@@ -35,9 +35,7 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->brandName('LMS Legal')
-            ->brandLogo(fn (): View => view('filament.brand'))
-            ->brandLogoHeight('2rem')
-            ->favicon(asset('images/logo.svg'))
+            // Logo, tinggi logo dan favicon diatur di config/mekaya.php, sama dengan aplikasi lain.
             // Lonceng notifikasi untuk pekerjaan latar belakang (impor selesai, file ekspor siap diunduh).
             ->databaseNotifications()
             ->databaseNotificationsPolling('30s')
