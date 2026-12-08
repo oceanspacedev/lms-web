@@ -4,6 +4,7 @@ namespace App\Providers\Filament;
 
 use App\Filament\Auth\EditProfile;
 use App\Filament\Resources\Documents\Pages\ListDocuments;
+use App\Support\ObservabilityAccess;
 use Apriansyahrs\MekayaTheme\Auth\MekayaLogin;
 use Apriansyahrs\MekayaTheme\MekayaPlugin;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
@@ -24,7 +25,6 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
@@ -84,13 +84,13 @@ class AdminPanelProvider extends PanelProvider
                     ->sort(2)
                     ->icon(Heroicon::OutlinedQueueList)
                     ->url(fn (): string => route('horizon.index'), shouldOpenInNewTab: true)
-                    ->visible(fn (): bool => Gate::allows('viewHorizon')),
+                    ->visible(fn (): bool => ObservabilityAccess::canViewHorizon(auth()->user())),
                 NavigationItem::make('Log Laravel')
                     ->group('Sistem')
                     ->sort(3)
                     ->icon(Heroicon::OutlinedDocumentText)
                     ->url(fn (): string => route('log-viewer.index'), shouldOpenInNewTab: true)
-                    ->visible(fn (): bool => config('log-viewer.enabled') && Gate::allows('viewLogViewer')),
+                    ->visible(fn (): bool => config('log-viewer.enabled') && ObservabilityAccess::canViewLogViewer(auth()->user())),
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->middleware([

@@ -3,13 +3,16 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Support\ObservabilityAccess;
 use BezhanSalleh\FilamentShield\Resources\Roles\Pages\EditRole;
 use Database\Seeders\PermissionSeeder;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
 class AdminMonitoringAccessTest extends TestCase
@@ -126,6 +129,69 @@ class AdminMonitoringAccessTest extends TestCase
 
         $this->get(route('horizon.index'))->assertForbidden();
         $this->get(route('log-viewer.index'))->assertForbidden();
+    }
+
+    public function test_downloading_and_deleting_log_files_each_need_their_own_permission(): void
+    {
+        $user = User::factory()->create();
+        $user->givePermissionTo('View:LogViewer');
+
+        foreach (['downloadLogFile', 'downloadLogFolder', 'deleteLogFile', 'deleteLogFolder'] as $ability) {
+            $this->assertFalse(Gate::forUser($user)->allows($ability), $ability);
+        }
+
+        $user->givePermissionTo('Download:LogViewer');
+        $this->assertTrue(Gate::forUser($user->fresh())->allows('downloadLogFile'));
+        $this->assertTrue(Gate::forUser($user->fresh())->allows('downloadLogFolder'));
+        $this->assertFalse(Gate::forUser($user->fresh())->allows('deleteLogFile'));
+
+        $user->givePermissionTo('Delete:LogViewer');
+        $this->assertTrue(Gate::forUser($user->fresh())->allows('deleteLogFile'));
+        $this->assertTrue(Gate::forUser($user->fresh())->allows('deleteLogFolder'));
+
+        // Tanpa izin lihat, izin unduh dan hapus tidak berarti apa-apa.
+        $user->revokePermissionTo('View:LogViewer');
+        $this->assertFalse(ObservabilityAccess::canDownloadLogs($user->fresh()));
+        $this->assertFalse(ObservabilityAccess::canDeleteLogs($user->fresh()));
+    }
+
+    public function test_deactivated_account_is_refused_even_with_the_permissions(): void
+    {
+        $user = User::factory()->create();
+        $user->givePermissionTo(['View:Horizon', 'View:LogViewer']);
+        $this->assertTrue(ObservabilityAccess::allowed($user));
+
+        $user->forceFill(['deactivated_at' => now()])->save();
+        $this->actingAs($user->fresh());
+
+        $this->assertFalse(ObservabilityAccess::allowed($user->fresh()));
+        $this->get(route('horizon.index'))->assertForbidden();
+        $this->get(route('log-viewer.index'))->assertForbidden();
+    }
+
+    public function test_shield_lists_the_four_monitoring_permissions_and_the_migration_grants_the_new_ones_to_super_admin_only(): void
+    {
+        $this->assertSame(
+            ['View:Horizon', 'View:LogViewer', 'Download:LogViewer', 'Delete:LogViewer'],
+            array_keys(ObservabilityAccess::shieldPermissions()),
+        );
+        $this->assertSame([], array_diff_key(ObservabilityAccess::shieldPermissions(), config('filament-shield.custom_permissions')));
+
+        Permission::whereIn('name', ['Download:LogViewer', 'Delete:LogViewer'])->delete();
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        $staff = Role::findOrCreate('staff_legal', 'web');
+        $staff->givePermissionTo('View:LogViewer');
+
+        $migration = require database_path('migrations/2026_12_08_130000_grant_log_file_permissions_to_super_admin.php');
+        $migration->up();
+        $migration->up();
+
+        $superAdmin = Role::findByName('super_admin', 'web');
+        foreach (['Download:LogViewer', 'Delete:LogViewer'] as $name) {
+            $this->assertSame(1, Permission::where('name', $name)->count(), $name);
+            $this->assertTrue($superAdmin->hasPermissionTo($name), $name);
+            $this->assertFalse($staff->fresh()->hasPermissionTo($name), $name);
+        }
     }
 
     public function test_production_panel_accepts_assigned_roles_and_permissions_but_rejects_unassigned_users(): void

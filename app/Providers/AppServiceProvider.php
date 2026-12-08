@@ -5,7 +5,6 @@ namespace App\Providers;
 use App\Filament\Auth\Pages\EmailLogin;
 use App\Filament\Auth\Pages\PhoneLogin;
 use App\Http\Controllers\PublicDocumentRequestController;
-use App\Models\User;
 use App\Services\Trash\CompanyTrashHandler;
 use App\Services\Trash\DocumentRequestTrashHandler;
 use App\Services\Trash\DocumentTrashHandler;
@@ -15,6 +14,7 @@ use App\Services\Trash\TrashManager;
 use App\Services\Trash\UserTrashHandler;
 use App\Services\WaghubService;
 use App\Support\AuditedImpersonateManager;
+use App\Support\ObservabilityAccess;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -28,7 +28,6 @@ use Illuminate\Foundation\Console\ServeCommand;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -162,8 +161,6 @@ class AppServiceProvider extends ServiceProvider
             ]));
         }
 
-        Gate::define('viewLogViewer', function (?User $user): bool {
-            return $user?->can('View:LogViewer') ?? false;
-        });
+        ObservabilityAccess::register();
     }
 }
