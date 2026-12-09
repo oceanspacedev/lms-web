@@ -21,6 +21,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\HtmlString;
 use Illuminate\Validation\ValidationException;
+use STS\FilamentImpersonate\Actions\Impersonate;
 
 class UserResource extends Resource
 {
@@ -49,6 +50,18 @@ class UserResource extends Resource
      * Aksi Nonaktifkan yang sama untuk daftar dan halaman ubah user. Semua tugas user wajib dialihkan ke pengganti
      * yang dipilih; bila belum ada kandidat yang sah, aksi ditolak sebelum modal dibuka.
      */
+    /** "Masuk sebagai": siapa yang boleh dan ke akun mana ditentukan User::canImpersonate() dan User::canBeImpersonated(). */
+    public static function impersonateAction(): Impersonate
+    {
+        return Impersonate::make()
+            ->requiresConfirmation()
+            ->modalHeading(fn (User $record): string => __('filament-impersonate::action.modal_heading', ['name' => filament()->getUserName($record)]))
+            ->modalDescription(__('filament-impersonate::action.modal_description'))
+            ->modalSubmitActionLabel(__('filament-impersonate::action.modal_submit'))
+            ->redirectTo(fn (): string => filament()->getUrl())
+            ->backTo(fn (): string => static::getUrl('index'));
+    }
+
     public static function deactivateAction(): Action
     {
         return Action::make('deactivate')->label('Nonaktifkan')->icon(Heroicon::OutlinedNoSymbol)->color('warning')

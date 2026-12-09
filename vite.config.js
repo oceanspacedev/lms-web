@@ -8,7 +8,6 @@ export default defineConfig({
         laravel({
             input: [
                 'resources/css/app.css',
-                'resources/js/app.js',
                 // Tema panel admin Mekaya (sama dengan member-web)
                 'vendor/kungfufafa/mekaya-theme/resources/css/theme.css',
                 'vendor/kungfufafa/mekaya-theme/resources/js/mekaya.js',

@@ -55,9 +55,10 @@ class UiConsistencyTest extends TestCase
 
         $this->get(route('filament.admin.resources.users.create'))->assertOk()
             ->assertSee('Tambah User')->assertSee('Simpan & tambah lagi')->assertDontSee('Buat User')->assertSee('Pilih peran');
-        $this->get(route('filament.admin.resources.documents.create'))->assertOk()
-            ->assertSee('Tambah Dokumen')->assertSee('Pilih badan usaha')->assertSee('Pilih jenis dokumen')->assertSee('Pilih PIC')
-            ->assertDontSee('Pilih salah satu opsi');
+        $documentPage = $this->get(route('filament.admin.resources.documents.create'))->assertOk()
+            ->assertSee('Tambah Dokumen')->assertSee('Pilih badan usaha')->assertSee('Pilih jenis dokumen')->assertSee('Pilih PIC');
+        // Pesan wajib untuk pembaca layar ("Pilih salah satu opsi.") memang bawaan Filament; yang tidak boleh muncul adalah placeholder bawaannya.
+        $this->assertStringNotContainsString('Pilih salah satu opsi', preg_replace('/<span[^>]*class="fi-sr-only"[^>]*>.*?<\/span>/s', '', $documentPage->getContent()));
     }
 
     public function test_new_user_must_get_a_role_because_users_without_roles_cannot_sign_in(): void

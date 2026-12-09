@@ -36,7 +36,8 @@ class PermissionSeeder extends Seeder
         'DocumentRequest' => self::ALL_ACTIONS,
         'ReminderTemplate' => ['ViewAny', 'View', 'Create', 'Update'],
         'ReminderLog' => ['ViewAny', 'View'],
-        'User' => self::ALL_ACTIONS,
+        // Impersonate: tombol "Masuk sebagai" di daftar user (lihat User::canImpersonate()).
+        'User' => [...self::ALL_ACTIONS, 'Impersonate'],
     ];
 
     public function run(): void

@@ -27,6 +27,9 @@ class TrashPermissionMigrationTest extends TestCase
     {
         return collect(['User', 'DocumentRequest'])
             ->flatMap(fn (string $subject): array => array_map(fn (string $action): string => "{$action}:{$subject}", PermissionSeeder::RESOURCE_ACTIONS[$subject]))
+            // Impersonate:User datang dari migrasi lain (grant_impersonate_permission_to_super_admin).
+            ->reject(fn (string $name): bool => $name === 'Impersonate:User')
+            ->values()
             ->all();
     }
 

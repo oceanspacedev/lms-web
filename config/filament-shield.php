@@ -6,6 +6,7 @@ use App\Filament\Resources\DocumentRequests\DocumentRequestResource;
 use App\Filament\Resources\ReminderLogs\ReminderLogResource;
 use App\Filament\Resources\ReminderTemplates\ReminderTemplateResource;
 use App\Filament\Resources\Users\UserResource;
+use App\Support\ObservabilityAccess;
 use BezhanSalleh\FilamentShield\Resources\Roles\RoleResource;
 use Filament\Pages\Dashboard;
 use Filament\Widgets\AccountWidget;
@@ -152,6 +153,7 @@ return [
             'forceDelete', 'forceDeleteAny', 'restoreAny', 'replicate', 'reorder',
         ],
         'single_parameter_methods' => [
+            'impersonate',
             'viewAny',
             'create',
             'deleteAny',
@@ -193,7 +195,7 @@ return [
         'manage' => [
             DocumentRequestResource::class => ['viewAny', 'view', 'create', 'update', 'delete', 'deleteAny', 'restore', 'restoreAny', 'forceDelete', 'forceDeleteAny'],
             ReminderTemplateResource::class => ['viewAny', 'view', 'create', 'update'],
-            UserResource::class => ['viewAny', 'view', 'create', 'update', 'delete', 'deleteAny', 'restore', 'restoreAny', 'forceDelete', 'forceDeleteAny'],
+            UserResource::class => ['viewAny', 'view', 'create', 'update', 'delete', 'deleteAny', 'restore', 'restoreAny', 'forceDelete', 'forceDeleteAny', 'impersonate'],
             ReminderLogResource::class => ['viewAny', 'view'],
             RoleResource::class => [
                 'viewAny',
@@ -267,8 +269,8 @@ return [
         'Review:DocumentRequest' => 'Periksa pengajuan',
         'Approve:DocumentRequest' => 'Setujui pengajuan (tidak dipakai)',
         'ReceiveEscalation:DocumentRequest' => 'Terima eskalasi pengajuan',
-        'View:Horizon' => 'Horizon',
-        'View:LogViewer' => 'Log Laravel',
+        // Horizon dan Log Laravel: lihat, unduh berkas, hapus berkas.
+        ...ObservabilityAccess::shieldPermissions(),
         'receive_reminder' => 'Penerima cadangan pengingat WhatsApp',
     ],
 

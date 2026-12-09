@@ -18,7 +18,8 @@ class UsersTable
     public static function configure(Table $table): Table
     {
         return $table->striped()->paginated([10, 25, 50])
-            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with('deactivatedBy'))
+            // roles.permissions dan permissions dipakai User::canBeImpersonated() di tiap baris.
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['deactivatedBy', 'roles.permissions', 'permissions']))
             ->columns([
                 TextColumn::make('name')->label('Nama')->searchable()->sortable()->weight('medium')->limit(35)->wrap(),
                 TextColumn::make('email')->label('Email')->searchable()->sortable()->visibleFrom('md'),
@@ -50,6 +51,7 @@ class UsersTable
                 TrashActions::filter(),
             ])
             ->recordActions([
+                UserResource::impersonateAction()->iconButton()->tooltip(__('filament-impersonate::action.label')),
                 EditAction::make()->label('Ubah')->iconButton()->tooltip('Ubah')->hidden(fn (User $record): bool => $record->trashed()),
                 TrashActions::viewTrashed('user'),
                 UserResource::deactivateAction()->iconButton()->tooltip('Nonaktifkan'),

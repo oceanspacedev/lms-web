@@ -3,29 +3,32 @@
     "name": "laravel/laravel",
     "type": "project",
     "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "keywords": [
+        "laravel",
+        "framework"
+    ],
     "license": "MIT",
     "require": {
         "php": "^8.3",
         "bezhansalleh/filament-shield": "^4.3",
-        "filament/filament": "*",
+        "filament/filament": "^5.0",
         "kungfufafa/mekaya-theme": "dev-main",
         "laravel/framework": "^13.17",
         "laravel/horizon": "^5.50",
         "laravel/tinker": "^3.0",
         "league/flysystem-aws-s3-v3": "^3.35",
-        "opcodesio/log-viewer": "^3.24"
+        "opcodesio/log-viewer": "^3.24",
+        "stechstudio/filament-impersonate": "^5.6"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
         "fruitcake/laravel-debugbar": "^4.4",
         "laravel/boost": "^2.10",
         "laravel/pail": "^1.2.5",
-        "laravel/pao": "^1.0.6",
         "laravel/pint": "^1.27",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.6",
-        "phpunit/phpunit": "^12.5.12"
+        "phpunit/phpunit": "^12.5"
     },
     "autoload": {
         "psr-4": {
@@ -88,13 +91,18 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
+        },
+        "platform": {
+            "php": "8.3.0"
         }
     },
     "minimum-stability": "stable",
     "prefer-stable": true,
-    "repositories": [{
-        "name": "mekaya",
-        "type": "vcs",
-        "url": "https://github.com/kungfufafa/mekaya-theme.git"
-    }]
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://github.com/kungfufafa/mekaya-theme.git",
+            "no-api": true
+        }
+    ]
 }

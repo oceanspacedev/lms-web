@@ -2,7 +2,7 @@
 
 namespace App\Providers;
 
-use App\Models\User;
+use App\Support\ObservabilityAccess;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Laravel\Horizon\Horizon;
@@ -17,7 +17,7 @@ class HorizonServiceProvider extends HorizonApplicationServiceProvider
     {
         parent::boot();
 
-        Horizon::auth(fn (Request $request): bool => Gate::allows('viewHorizon', [$request->user()]));
+        Horizon::auth(fn (Request $request): bool => ObservabilityAccess::canViewHorizon($request->user()));
 
         // Horizon::routeSmsNotificationsTo('15556667777');
         // Horizon::routeMailNotificationsTo('example@example.com');
@@ -31,8 +31,6 @@ class HorizonServiceProvider extends HorizonApplicationServiceProvider
      */
     protected function gate(): void
     {
-        Gate::define('viewHorizon', function (?User $user): bool {
-            return $user?->can('View:Horizon') ?? false;
-        });
+        // viewHorizon didaftarkan di ObservabilityAccess::register().
     }
 }

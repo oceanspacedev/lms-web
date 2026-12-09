@@ -15,6 +15,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -34,9 +35,10 @@ class DocumentRequestResource extends Resource
 
     protected static bool $isGloballySearchable = false;
 
-    public static function canEdit(Model $record): bool
+    /** Halaman edit juga dipakai sebagai halaman detail baca-saja, jadi yang boleh melihat boleh membukanya. */
+    public static function getEditAuthorizationResponse(Model $record): Response
     {
-        return auth()->user()->can('view', $record);
+        return static::getAuthorizationResponse('view', $record);
     }
 
     public static function getEloquentQuery(): Builder

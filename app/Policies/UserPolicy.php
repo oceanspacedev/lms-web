@@ -38,6 +38,12 @@ class UserPolicy
         return $authUser->can('DeleteAny:User');
     }
 
+    /** "Masuk sebagai". Akun mana yang boleh dimasuki ditentukan User::canBeImpersonated(). */
+    public function impersonate(User $authUser): bool
+    {
+        return $authUser->can('Impersonate:User');
+    }
+
     /** Hanya super admin; izin Restore:* tidak membukanya. */
     public function restore(User $authUser, User $user): bool
     {

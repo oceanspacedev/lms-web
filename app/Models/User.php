@@ -7,6 +7,7 @@ use App\Models\Concerns\Trashable;
 use App\Services\WaghubService;
 use App\Support\ActiveReference;
 use Database\Factories\UserFactory;
+use Filament\Facades\Filament;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -16,6 +17,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Spatie\Permission\Models\Role;
 use Spatie\Permission\Traits\HasRoles;
 
 #[Fillable(['name', 'email', 'password', 'phone'])]
@@ -91,6 +93,66 @@ class User extends Authenticatable implements FilamentUser
     public function isSuperAdmin(): bool
     {
         return $this->hasRole(config('filament-shield.super_admin.name'));
+    }
+
+    /**
+     * Filament Impersonate ("Masuk sebagai"): diatur izin Shield `Impersonate:User`. Akun nonaktif atau di tempat sampah
+     * juga tidak boleh kembali ke akunnya (lihat EnsureImpersonatorMayReturn).
+     */
+    public function canImpersonate(): bool
+    {
+        return $this->isActive() && ! $this->trashed() && $this->can('impersonate', self::class);
+    }
+
+    /**
+     * Filament Impersonate. Akun tujuan harus bisa masuk panel, bukan super admin, dan tidak memegang izin yang tidak
+     * dimiliki orang yang masuk; kalau tidak, "Masuk sebagai" menjadi jalan menaikkan hak akses sendiri.
+     * Diperiksa untuk tiap baris tabel user, jadi jawabannya disimpan selama satu request.
+     */
+    public function canBeImpersonated(): bool
+    {
+        return once(function (): bool {
+            if ($this->isSuperAdmin() || ! $this->canAccessPanel(Filament::getCurrentOrDefaultPanel())) {
+                return false;
+            }
+
+            $impersonator = Filament::auth()->user();
+
+            if (! $impersonator instanceof self) {
+                return false;
+            }
+
+            return $impersonator->isSuperAdmin() || $impersonator->coversPermissionsOf($this);
+        });
+    }
+
+    /** Semua izin akun tujuan, lewat peran maupun langsung, juga dimiliki user ini. */
+    private function coversPermissionsOf(self $target): bool
+    {
+        $held = $this->impersonationPermissionCover();
+
+        return array_diff($target->roles->modelKeys(), $held['roles']) === []
+            && array_diff($target->permissions->modelKeys(), $held['permissions']) === [];
+    }
+
+    /**
+     * Id izin milik sendiri dan peran yang hanya berisi izin-izin itu. Dua query per request, berapa pun baris tabelnya.
+     *
+     * @return array{permissions: list<int|string>, roles: list<int|string>}
+     */
+    private function impersonationPermissionCover(): array
+    {
+        return once(function (): array {
+            $permissionIds = $this->getAllPermissions()->modelKeys();
+
+            return [
+                'permissions' => $permissionIds,
+                'roles' => Role::query()
+                    ->whereDoesntHave('permissions', fn (Builder $query): Builder => $query->whereKeyNot($permissionIds))
+                    ->pluck('id')
+                    ->all(),
+            ];
+        });
     }
 
     /** @param Builder<User> $query */
