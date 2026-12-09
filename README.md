@@ -451,6 +451,8 @@ Proses pendamping, masing-masing pada terminal terpisah:
 | Scheduler | `php artisan schedule:work` | Pengingat harian, pengiriman ulang notifikasi pengajuan, pembersihan kode OTP dan file sementara |
 | Horizon | `php artisan horizon` | Pengganti queue worker, hanya bila `QUEUE_CONNECTION=redis` |
 
+Sebagai alternatif, `composer run dev` menjalankan server Laravel, Horizon, Pail (log di terminal), dan Vite bersama-sama. Perintah ini memanggil `php artisan dev`, yang di macOS dan Linux butuh Node.js 22.13+ (`@laravel/multiplex`). Karena yang dijalankan Horizon, antrean `database` bawaan tetap perlu `php artisan queue:work`.
+
 ## WhatsApp dan scheduler
 
 Sama dengan dnd-web, gais-web, dan helpdesk-web, WagHub cukup diatur dengan URL dan token:
