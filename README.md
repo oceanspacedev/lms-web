@@ -293,12 +293,13 @@ flowchart LR
 | `resources/css` | Tema panel (`app.css`) dan CSS dokumen (`documents-browser.css`) |
 | `resources/videos/panduan` | Video dan poster halaman Panduan |
 | `public/css`, `public/js` | `request-form.css` dan `request-form.js` untuk form publik |
+| `public/css/filament`, `public/js/filament`, `public/fonts/filament` | Aset Filament terbitan `php artisan filament:assets` |
 | `lang/` | Terjemahan Indonesia |
 | `tests` | Test PHPUnit |
 | `docs/superpowers` | Rancangan dan rencana implementasi alur tanda tangan serta tempat sampah, ditulis saat fitur dibuat |
 | [`prd.md`](prd.md) | PRD dan riwayat pekerjaan; sebagian isinya tidak lagi sesuai kode |
 | `.github/workflows/pr-to-main.yml` | Penjaga pull request `staging` ke `main` |
-| [`AGENTS.md`](AGENTS.md), `CLAUDE.md` | Aturan kerja Laravel Boost untuk agen AI |
+| [`AGENTS.md`](AGENTS.md), `CLAUDE.md`, `.claude/skills`, `.agents/skills`, `.mcp.json` | Panduan, skill, dan konfigurasi MCP untuk agen AI, dibuat Laravel Boost dari `boost.json`; perbarui dengan `php artisan boost:update` |
 
 ## Tech stack
 
@@ -710,7 +711,7 @@ npm run build
 php artisan filament:assets --no-interaction
 ```
 
-CSS dokumen (`resources/css/documents-browser.css`) diterbitkan `filament:assets` ke `public/css/filament`, yang juga tidak ikut Git.
+CSS dokumen (`resources/css/documents-browser.css`) diterbitkan `filament:assets` ke `public/css/filament/documents-browser.css`. Salinan itu tidak ikut Git; aset Filament lain di `public/css/filament`, `public/js/filament`, dan `public/fonts/filament` ikut Git, jadi commit perubahannya setelah menaikkan versi Filament.
 
 ### Perubahan `.env` tidak terbaca
 

@@ -27,8 +27,15 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 
+# Laravel Boost, sama di kelima repo: skill dan konfigurasi MCP ikut Git, berkas lokal agen lainnya tidak.
+/.agents/*
+!/.agents/mcp_config.json
+!/.agents/skills
+/.claude/*
+!/.claude/skills
+
 # Khusus lms-web.
-/public/css/filament
-/public/fonts/filament
-/public/js/filament
 /weppy-project-sync
+
+# Salinan terbit resources/css/documents-browser.css; dibuat ulang oleh `php artisan filament:assets`.
+/public/css/filament/documents-browser.css
