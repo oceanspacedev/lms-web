@@ -40,3 +40,7 @@ Artisan::command('lms:clean-export-files', function (DocumentExportStore $store)
 })->purpose('Hapus file ekspor Excel dari antrean yang lebih dari 24 jam');
 
 Schedule::command('lms:clean-export-files')->hourly();
+
+Schedule::command('horizon:snapshot')
+    ->everyFiveMinutes()
+    ->when(fn (): bool => config('queue.connections.'.config('queue.default').'.driver') === 'redis');

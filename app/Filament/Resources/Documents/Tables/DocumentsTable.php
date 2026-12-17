@@ -96,13 +96,13 @@ class DocumentsTable
                         ? $query->withExpiryStatus($data['value']) : $query),
                 SelectFilter::make('pic')->label('PIC')->relationship('pic', 'name', fn (Builder $query): Builder => $query->withoutTrashed())->searchable()->preload(),
                 Filter::make('counterparty')->label('Pihak Lawan')
-                    ->schema([TextInput::make('counterparty')->label('Pihak Lawan')->maxLength(255)->placeholder('Sebagian nama pihak lawan')])
+                    ->form([TextInput::make('counterparty')->label('Pihak Lawan')->maxLength(255)->placeholder('Sebagian nama pihak lawan')])
                     ->query(fn (Builder $query, array $data): Builder => filled($data['counterparty'] ?? null)
                         ? $query->whereRaw("lower(documents.counterparty) like ? escape '!'", ['%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower(trim((string) $data['counterparty']))).'%'])
                         : $query)
                     ->indicateUsing(fn (array $data): ?string => filled($data['counterparty'] ?? null) ? 'Pihak lawan: '.trim((string) $data['counterparty']) : null),
                 Filter::make('expiry_range')->label('Tanggal Berakhir')
-                    ->schema([
+                    ->form([
                         DatePicker::make('expiry_from')->label('Berakhir dari')->native(false),
                         DatePicker::make('expiry_until')->label('Berakhir sampai')->native(false),
                     ])

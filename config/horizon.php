@@ -183,7 +183,8 @@ return [
     |
     */
 
-    'memory_limit' => 64,
+    // Laravel 13 / Filament 5 boot sekitar 65-69 MB; batas 64 MB membuat master restart berulang.
+    'memory_limit' => 128,
 
     /*
     |--------------------------------------------------------------------------
@@ -218,6 +219,13 @@ return [
                 'maxProcesses' => 10,
                 'balanceMaxShift' => 1,
                 'balanceCooldown' => 3,
+            ],
+        ],
+
+        // Horizon tidak menjalankan worker untuk APP_ENV tanpa blok tersendiri.
+        'staging' => [
+            'supervisor-1' => [
+                'maxProcesses' => 3,
             ],
         ],
 
