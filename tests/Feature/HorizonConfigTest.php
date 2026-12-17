@@ -25,4 +25,13 @@ class HorizonConfigTest extends TestCase
             }
         }
     }
+
+    public function test_supervisor_and_redis_retry_timeouts_cover_long_import_and_export_jobs(): void
+    {
+        $supervisorTimeout = (int) config('horizon.defaults.supervisor-1.timeout');
+        $redisRetryAfter = (int) config('queue.connections.redis.retry_after');
+
+        $this->assertGreaterThan(900, $supervisorTimeout);
+        $this->assertGreaterThan($supervisorTimeout, $redisRetryAfter);
+    }
 }

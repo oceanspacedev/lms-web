@@ -208,7 +208,8 @@ return [
             'maxJobs' => 0,
             'memory' => 128,
             'tries' => 1,
-            'timeout' => 60,
+            // Harus lebih panjang dari job impor/ekspor terlama (900 detik) agar tidak dimatikan di tengah proses.
+            'timeout' => 960,
             'nice' => 0,
         ],
     ],
