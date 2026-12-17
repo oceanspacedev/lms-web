@@ -68,7 +68,8 @@ return [
             'driver' => 'redis',
             'connection' => env('REDIS_QUEUE_CONNECTION', 'default'),
             'queue' => env('REDIS_QUEUE', 'default'),
-            'retry_after' => (int) env('REDIS_QUEUE_RETRY_AFTER', 90),
+            // Harus lebih besar dari timeout supervisor Horizon (960 detik) agar reservasi job panjang tidak kedaluwarsa.
+            'retry_after' => (int) env('REDIS_QUEUE_RETRY_AFTER', 1020),
             'block_for' => null,
             'after_commit' => false,
         ],

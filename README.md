@@ -158,7 +158,7 @@ Aksi **Masuk sebagai** di tabel User dan di halaman Edit user hanya untuk akun a
 | `/log-viewer` | Isi file log di `storage/logs`. |
 
 - **Akses:** hanya untuk akun aktif yang memegang permission `View:Horizon` / `View:LogViewer`; unduh dan hapus log juga butuh `Download:LogViewer` / `Delete:LogViewer`. Role `super_admin` memegang keempatnya secara bawaan. Tautannya ada di grup **Sistem** pada sidebar panel.
-- **Path:** path Horizon bisa diubah lewat `HORIZON_PATH`. Log Viewer selalu di `/log-viewer` dan bisa dimatikan dengan `LOG_VIEWER_ENABLED=false`.
+- **Path:** path Horizon dan Log Viewer bisa diubah lewat `HORIZON_PATH` dan `LOG_VIEWER_PATH` (default `horizon` dan `log-viewer`). Log Viewer bisa dimatikan dengan `LOG_VIEWER_ENABLED=false`.
 - **Server:** Horizon hanya memproses koneksi `redis`; dengan `QUEUE_CONNECTION=database` jalankan `php artisan queue:work`.
 
 ## Cara kerja aplikasi
@@ -293,12 +293,13 @@ flowchart LR
 | `resources/css` | Tema panel (`app.css`) dan CSS dokumen (`documents-browser.css`) |
 | `resources/videos/panduan` | Video dan poster halaman Panduan |
 | `public/css`, `public/js` | `request-form.css` dan `request-form.js` untuk form publik |
+| `public/css/filament`, `public/js/filament`, `public/fonts/filament` | Aset Filament terbitan `php artisan filament:assets` |
 | `lang/` | Terjemahan Indonesia |
 | `tests` | Test PHPUnit |
 | `docs/superpowers` | Rancangan dan rencana implementasi alur tanda tangan serta tempat sampah, ditulis saat fitur dibuat |
 | [`prd.md`](prd.md) | PRD dan riwayat pekerjaan; sebagian isinya tidak lagi sesuai kode |
 | `.github/workflows/pr-to-main.yml` | Penjaga pull request `staging` ke `main` |
-| [`AGENTS.md`](AGENTS.md), `CLAUDE.md` | Aturan kerja Laravel Boost untuk agen AI |
+| [`AGENTS.md`](AGENTS.md), `CLAUDE.md`, `.claude/skills`, `.agents/skills`, `.mcp.json` | Panduan, skill, dan konfigurasi MCP untuk agen AI, dibuat Laravel Boost dari `boost.json`; perbarui dengan `php artisan boost:update` |
 
 ## Tech stack
 
@@ -398,7 +399,7 @@ Daftar berikut mengikuti [`.env.example`](.env.example). Kredensial hanya di `.e
 | `REDIS_CLIENT` / `REDIS_HOST` / `REDIS_PASSWORD` / `REDIS_PORT` | Untuk Horizon | Koneksi Redis; `.env.example` berisi `phpredis`, `127.0.0.1`, `null`, dan `6379` |
 | `HORIZON_PATH` | Tidak | Path halaman Horizon; default `horizon` |
 | `LOG_VIEWER_ENABLED` | Tidak | `false` mematikan Log Viewer; default `true` |
-| `LOG_VIEWER_PATH` | Tidak | Ada di `.env.example` tetapi tidak dibaca; Log Viewer selalu di `/log-viewer` |
+| `LOG_VIEWER_PATH` | Tidak | Path halaman Log Viewer (dibaca dari `config/log-viewer.php`); default `log-viewer` |
 | `DEBUGBAR_ENABLED` | Produksi | Harus `false` di produksi dan diperiksa `lms:check-production`; tidak ada di `.env.example` |
 | `LMS_DUMMY_PHONE` | Tidak | Nomor WhatsApp akun dummy `DummyAccountSeeder`; tidak ada di `.env.example` |
 
@@ -450,6 +451,8 @@ Proses pendamping, masing-masing pada terminal terpisah:
 | Queue worker | `php artisan queue:work` | Pemeriksaan dan impor dokumen, ekspor Excel di atas 1000 baris |
 | Scheduler | `php artisan schedule:work` | Pengingat harian, pengiriman ulang notifikasi pengajuan, pembersihan kode OTP dan file sementara |
 | Horizon | `php artisan horizon` | Pengganti queue worker, hanya bila `QUEUE_CONNECTION=redis` |
+
+Sebagai alternatif, `composer run dev` menjalankan server Laravel, Horizon, Pail (log di terminal), dan Vite bersama-sama. Perintah ini memanggil `php artisan dev`, yang di macOS dan Linux butuh Node.js 22.13+ (`@laravel/multiplex`). Karena yang dijalankan Horizon, antrean `database` bawaan tetap perlu `php artisan queue:work`.
 
 ## WhatsApp dan scheduler
 
@@ -675,16 +678,15 @@ Daftar ini adalah batas perilaku aktual, bukan fitur yang dijanjikan:
 2. **`accepted` bukan bukti pesan sampai.** Aplikasi hanya mencatat sampai permintaan diterima WagHub. Pengingat masa berlaku juga hanya dikirim ke satu nomor, yaitu PIC atau satu penerima cadangan.
 3. **Riwayat aktivitas punya batas pencatatan.** Rinciannya ada di [Riwayat dan batas pencatatan](#riwayat-dan-batas-pencatatan).
 4. **Berkas pengajuan selalu di disk `local`.** Lampiran, draft, soft file, dan scan pengajuan, juga file sementara impor dan file ekspor, tidak mengikuti `FILESYSTEM_DISK`. Semuanya ada di `storage/app/private` pada server aplikasi, dan berkas pengajuan harus ikut dicadangkan.
-5. **Horizon tidak memproses antrean default.** `config/horizon.php` hanya memproses koneksi `redis` dan hanya mendefinisikan supervisor untuk environment `production` dan `local`, sedangkan `.env.example` memakai `QUEUE_CONNECTION=database`. `horizon:snapshot` juga tidak dijadwalkan, sehingga metrik Horizon tidak terisi.
-6. **`LOG_VIEWER_PATH` tidak dibaca.** Variabel itu ada di `.env.example`, tetapi repositori ini tidak punya `config/log-viewer.php`, sehingga Log Viewer selalu di `/log-viewer`.
-7. **Zona waktu dan jam pengingat ditulis langsung di config.** Zona aplikasi `UTC` ada di `config/app.php` tanpa `APP_TIMEZONE`, sedangkan `Asia/Jakarta` dan pukul `08:00` ada di `config/lms.php`. `DocumentRequest::lateBoundary()` mengasumsikan timestamp tersimpan dalam UTC.
-8. **Satu database SQLite untuk semuanya.** Dengan `.env.example`, data, session, cache, lock, dan antrean berada di satu file SQLite. Test dan prosedur backup di README ini hanya mencakup SQLite.
-9. **Sisa tahap persetujuan lama.** Permission `Approve:DocumentRequest`, role dummy `dummy_penyetuju`, serta kolom `approver_id` dan `request_approver_id` masih ada, tetapi tidak ada alur yang memakainya.
-10. **`document_types.reminder_days` tidak dipakai lagi.** Kolom itu masih diisi `DocumentTypeSeeder`, tetapi jadwal efektif hanya dibaca dari pengaturan global di Pengaturan WhatsApp.
-11. **Registrasi dan reset password dimatikan.** User yang lupa kata sandi masuk lewat OTP WhatsApp atau email bila tersedia, atau kata sandinya diganti admin di menu User.
-12. **Tidak ada CI untuk test dan formatter.** Satu-satunya workflow GitHub hanya memeriksa branch sumber pull request ke `main`; test dan Pint dijalankan manual.
-13. **`lms:check-production` tidak membuktikan layanan nyata.** Koneksi S3 dan WagHub, pengiriman WhatsApp, cron, dan backup tetap harus diverifikasi di server tujuan.
-14. **`prd.md` tidak sepenuhnya mengikuti kode.** Contohnya, PRD menyebut zona waktu aplikasi `Asia/Jakarta` dan tahap persetujuan pengajuan; kode memakai `UTC` dan sudah menghapus tahap itu.
+5. **Horizon tidak memproses antrean default.** `config/horizon.php` hanya memproses koneksi `redis`, sedangkan `.env.example` memakai `QUEUE_CONNECTION=database`. Supervisor Horizon tersedia untuk environment `production`, `staging`, dan `local`, dan `horizon:snapshot` dijadwalkan setiap 5 menit saat driver antrean default memakai `redis`.
+6. **Zona waktu dan jam pengingat ditulis langsung di config.** Zona aplikasi `UTC` ada di `config/app.php` tanpa `APP_TIMEZONE`, sedangkan `Asia/Jakarta` dan pukul `08:00` ada di `config/lms.php`. `DocumentRequest::lateBoundary()` mengasumsikan timestamp tersimpan dalam UTC.
+7. **Satu database SQLite untuk semuanya.** Dengan `.env.example`, data, session, cache, lock, dan antrean berada di satu file SQLite. Test dan prosedur backup di README ini hanya mencakup SQLite.
+8. **Sisa tahap persetujuan lama.** Permission `Approve:DocumentRequest`, role dummy `dummy_penyetuju`, serta kolom `approver_id` dan `request_approver_id` masih ada, tetapi tidak ada alur yang memakainya.
+9. **`document_types.reminder_days` tidak dipakai lagi.** Kolom itu masih diisi `DocumentTypeSeeder`, tetapi jadwal efektif hanya dibaca dari pengaturan global di Pengaturan WhatsApp.
+10. **Registrasi dan reset password dimatikan.** User yang lupa kata sandi masuk lewat OTP WhatsApp atau email bila tersedia, atau kata sandinya diganti admin di menu User.
+11. **Tidak ada CI untuk test dan formatter.** Satu-satunya workflow GitHub hanya memeriksa branch sumber pull request ke `main`; test dan Pint dijalankan manual.
+12. **`lms:check-production` tidak membuktikan layanan nyata.** Koneksi S3 dan WagHub, pengiriman WhatsApp, cron, dan backup tetap harus diverifikasi di server tujuan.
+13. **`prd.md` tidak sepenuhnya mengikuti kode.** Contohnya, PRD menyebut zona waktu aplikasi `Asia/Jakarta` dan tahap persetujuan pengajuan; kode memakai `UTC` dan sudah menghapus tahap itu.
 
 ## Troubleshooting
 
@@ -708,7 +710,7 @@ npm run build
 php artisan filament:assets --no-interaction
 ```
 
-CSS dokumen (`resources/css/documents-browser.css`) diterbitkan `filament:assets` ke `public/css/filament`, yang juga tidak ikut Git.
+CSS dokumen (`resources/css/documents-browser.css`) diterbitkan `filament:assets` ke `public/css/filament/documents-browser.css`. Salinan itu tidak ikut Git; aset Filament lain di `public/css/filament`, `public/js/filament`, dan `public/fonts/filament` ikut Git, jadi commit perubahannya setelah menaikkan versi Filament.
 
 ### Perubahan `.env` tidak terbaca
 

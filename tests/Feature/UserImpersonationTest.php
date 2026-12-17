@@ -188,4 +188,31 @@ class UserImpersonationTest extends TestCase
         $this->assertGuest();
         $this->assertFalse(Impersonation::isImpersonating());
     }
+
+    public function test_banner_shows_both_accounts_while_impersonating_and_is_absent_otherwise(): void
+    {
+        $impersonator = $this->impersonator();
+        $target = $this->userWithRole('pembaca');
+
+        $this->actingAs($target)
+            ->get('/admin')
+            ->assertOk()
+            ->assertDontSee('id="impersonate-banner"', false)
+            ->assertDontSee('Kembali ke akun saya');
+
+        $this->actingAs($impersonator);
+        Livewire::test(ListUsers::class)->callAction(TestAction::make('impersonate')->table($target));
+
+        $this->get('/admin')
+            ->assertOk()
+            ->assertSee('id="impersonate-banner"', false)
+            ->assertSeeInOrder([
+                'Anda sedang masuk sebagai',
+                $target->name,
+                'Akun Anda:',
+                $impersonator->name,
+                route('filament-impersonate.leave'),
+                'Kembali ke akun saya',
+            ]);
+    }
 }
