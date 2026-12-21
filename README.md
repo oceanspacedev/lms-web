@@ -452,7 +452,7 @@ Proses pendamping, masing-masing pada terminal terpisah:
 | Scheduler | `php artisan schedule:work` | Pengingat harian, pengiriman ulang notifikasi pengajuan, pembersihan kode OTP dan file sementara |
 | Horizon | `php artisan horizon` | Pengganti queue worker, hanya bila `QUEUE_CONNECTION=redis` |
 
-Sebagai alternatif, `composer run dev` menjalankan server Laravel, Horizon, Pail (log di terminal), dan Vite bersama-sama. Perintah ini memanggil `php artisan dev`, yang di macOS dan Linux butuh Node.js 22.13+ (`@laravel/multiplex`). Karena yang dijalankan Horizon, antrean `database` bawaan tetap perlu `php artisan queue:work`.
+Sebagai alternatif, `composer run dev` menjalankan server Laravel, Horizon, Pail (log di terminal), dan Vite bersama-sama. Perintah ini memanggil `php artisan dev`, yang butuh Node.js 22.13+ di macOS dan Linux (`@laravel/multiplex`) dan Node.js 22+ di Windows (`concurrently`). Karena yang dijalankan Horizon, antrean `database` bawaan tetap perlu `php artisan queue:work`.
 
 ## WhatsApp dan scheduler
 

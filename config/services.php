@@ -5,8 +5,10 @@ return [
     // WagHub cukup diatur dengan WAG_URL dan WAG_TOKEN, sama dengan dnd-web, gais-web, dan helpdesk-web.
     // Variabel lama WAGHUB_* masih dibaca agar server yang sudah berjalan tidak wajib mengubah .env.
     'waghub' => [
-        'url' => env('WAG_URL', env('WAGHUB_URL', 'https://waghub.mekayastudio.com')),
-        'token' => env('WAG_TOKEN', env('WAGHUB_TOKEN')),
+        // An empty WAG_URL= line still falls back to WagHub.
+        // WAGHUB_URL and WAGHUB_TOKEN are the names older LMS servers still use.
+        'url' => env('WAG_URL') ?: env('WAGHUB_URL') ?: 'https://waghub.mekayastudio.com',
+        'token' => env('WAG_TOKEN') ?: env('WAGHUB_TOKEN'),
         'purpose' => env('WAGHUB_PURPOSE', 'notification'),
         'otp_purpose' => env('WAGHUB_OTP_PURPOSE', env('WAGHUB_PURPOSE', 'otp')),
         'mode' => env('WAGHUB_MODE', 'sync'),
